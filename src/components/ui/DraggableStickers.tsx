@@ -10,9 +10,9 @@ const stickers = [
     id: 1, 
     text: "Handcrafted 🎨", 
     icon: PenTool, 
-    x: "8vw", 
-    y: "18vh", 
-    rotate: -12, 
+    x: "56vw", 
+    y: "14vh", 
+    rotate: -8, 
     bgColor: "#D45B45", // Coral Red
     textColor: "#ffffff",
     borderColor: "#ffffff"
@@ -21,8 +21,8 @@ const stickers = [
     id: 2, 
     text: "Fueled by Coffee ☕", 
     icon: Coffee, 
-    x: "80vw", 
-    y: "14vh", 
+    x: "83vw", 
+    y: "15vh", 
     rotate: 10, 
     bgColor: "#5C4033", // Coffee Brown
     textColor: "#FAF7F2",
@@ -32,8 +32,8 @@ const stickers = [
     id: 3, 
     text: "Double tap me! ✨", 
     icon: Sparkles, 
-    x: "48vw", 
-    y: "15vh", 
+    x: "45vw", 
+    y: "22vh", 
     rotate: -5, 
     bgColor: "#F5B041", // Sunshine Yellow
     textColor: "#1A1714",
@@ -43,9 +43,9 @@ const stickers = [
     id: 4, 
     text: "Creative Dev 💻", 
     icon: Code2, 
-    x: "8vw", 
-    y: "74vh", 
-    rotate: 15, 
+    x: "46vw", 
+    y: "76vh", 
+    rotate: 8, 
     bgColor: "#2E86C1", // Soft Blue
     textColor: "#ffffff",
     borderColor: "#ffffff"
@@ -54,8 +54,8 @@ const stickers = [
     id: 5, 
     text: "AI & ML 🧠", 
     icon: Brain, 
-    x: "82vw", 
-    y: "76vh", 
+    x: "84vw", 
+    y: "78vh", 
     rotate: -8, 
     bgColor: "#8E44AD", // Deep Purple
     textColor: "#ffffff",
@@ -65,9 +65,9 @@ const stickers = [
     id: 6, 
     text: "Vocalist 🎤", 
     icon: Music, 
-    x: "52vw", 
-    y: "78vh", 
-    rotate: 12, 
+    x: "56vw", 
+    y: "84vh", 
+    rotate: 6, 
     bgColor: "#E74C3C", // Red
     textColor: "#ffffff",
     borderColor: "#ffffff"
