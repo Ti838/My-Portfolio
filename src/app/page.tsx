@@ -455,13 +455,18 @@ export default async function HomePage() {
                       </div>
                     </a>
 
-                    <a href={`tel:${personalInfo?.phone}`} className="group flex items-center gap-6 p-4 rounded-3xl border border-[var(--border)] bg-[var(--bg-secondary)]/60 hover:border-[var(--accent)]/40 transition-all">
+                    <a
+                      href="https://wa.me/+8801779976858"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex items-center gap-6 p-4 rounded-3xl border border-[var(--border)] bg-[var(--bg-secondary)]/60 hover:border-[var(--accent)]/40 transition-all"
+                    >
                       <div className="w-14 h-14 rounded-2xl bg-accent-dim flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-white transition-all duration-500">
-                        <Phone size={24} />
+                        <Globe size={24} />
                       </div>
                       <div>
-                        <p className="font-mono text-[10px] text-text-3 uppercase tracking-widest">Call Me</p>
-                        <p className="text-text-1 font-medium">{personalInfo?.phone}</p>
+                        <p className="font-mono text-[10px] text-text-3 uppercase tracking-widest">WhatsApp</p>
+                        <p className="text-text-1 font-medium">Direct Message</p>
                       </div>
                     </a>
                   </div>
