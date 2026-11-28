@@ -55,19 +55,16 @@ export async function generateMetadata(): Promise<Metadata> {
       images: ["/profile.jpg"],
     },
     robots: { index: true, follow: true },
-    icons: customFavicon
+    icons: customFavicon && customFavicon !== "/favicon.svg"
       ? {
-          icon: [{ url: customFavicon }],
-          shortcut: customFavicon,
-          apple: customFavicon,
+          icon: [{ url: `${customFavicon}?v=2`, type: "image/png" }],
+          shortcut: `${customFavicon}?v=2`,
+          apple: `${customFavicon}?v=2`,
         }
       : {
-          icon: [
-            { url: "/favicon.svg", type: "image/svg+xml" },
-            { url: "/favicon.png", type: "image/png" },
-          ],
-          shortcut: "/favicon.svg",
-          apple: "/favicon.png",
+          icon: [{ url: "/favicon.png?v=2", type: "image/png" }],
+          shortcut: "/favicon.png?v=2",
+          apple: "/favicon.png?v=2",
         },
   };
 }
