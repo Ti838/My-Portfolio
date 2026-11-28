@@ -86,17 +86,29 @@ export default async function HomePage() {
 
                 {/* Stats Bento Row */}
                 <ScrollReveal direction="up" delay={300}>
-                  <div className="grid grid-cols-3 gap-4 pt-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6">
                     {[
                       { number: personalInfo?.stats?.projects || "14+", label: "Projects" },
                       { number: personalInfo?.stats?.certificates || "4+", label: "Certificates" },
-                      { number: personalInfo?.stats?.icpc_rank || "ICPC", label: "Ranked" },
-                    ].map((stat) => (
-                      <div key={stat.label} className="card p-6 text-center group">
-                        <p className="display-md text-accent group-hover:scale-110 transition-transform duration-500">{stat.number}</p>
-                        <p className="label text-text-3 mt-2">{stat.label}</p>
-                      </div>
-                    ))}
+                      { number: personalInfo?.stats?.icpc_rank || "ICPC", label: "ICPC Ranked" },
+                    ].map((stat) => {
+                      const isLong = String(stat.number).length > 6;
+                      return (
+                        <div
+                          key={stat.label}
+                          className="card p-5 min-h-[112px] flex flex-col items-center justify-center text-center group"
+                        >
+                          <p
+                            className={`font-display font-semibold text-accent leading-tight transition-transform duration-500 group-hover:scale-105 ${
+                              isLong ? "text-lg sm:text-xl" : "text-3xl sm:text-4xl"
+                            }`}
+                          >
+                            {stat.number}
+                          </p>
+                          <p className="label text-text-3 mt-2">{stat.label}</p>
+                        </div>
+                      );
+                    })}
                   </div>
                 </ScrollReveal>
 
