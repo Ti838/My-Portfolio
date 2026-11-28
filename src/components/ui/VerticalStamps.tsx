@@ -16,14 +16,14 @@ export default function VerticalStamps({ position = "left" }: { position?: "left
   const pathname = usePathname();
   if (pathname?.startsWith("/admin")) return null;
 
-  const displayStamps = [...stamps, ...stamps, ...stamps];
+  const displayStamps = [...stamps, ...stamps, ...stamps, ...stamps];
 
   return (
     <div
       aria-hidden
-      className={`fixed ${position === "left" ? "left-2" : "right-2"} top-24 bottom-8 w-10 md:w-12 hidden md:flex flex-col items-center justify-between py-4 overflow-hidden z-[30] pointer-events-none select-none`}
+      className={`fixed ${position === "left" ? "left-2" : "right-2"} top-10 bottom-2 w-10 md:w-12 hidden md:flex flex-col items-center py-2 overflow-hidden z-[30] pointer-events-none select-none`}
     >
-      <div className="flex flex-col items-center gap-10 opacity-20">
+      <div className="flex flex-col items-center gap-10 opacity-65">
         {displayStamps.map((stamp, i) => {
           const Icon = stamp.icon;
           return (
