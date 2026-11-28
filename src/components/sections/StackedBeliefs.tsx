@@ -81,8 +81,8 @@ export default function StackedBeliefs() {
       <div className="sticky top-20 max-w-[1400px] mx-auto">
         {/* Section header */}
         <div className="flex flex-col items-center text-center mb-12">
-          <span className="section-label mb-4 text-white">00 // The Principles</span>
-          <h2 className="font-display text-4xl md:text-6xl text-white leading-tight max-w-2xl">
+          <span className="section-label mb-4">00 // The Principles</span>
+          <h2 className="font-display text-4xl md:text-6xl text-[var(--text-primary)] leading-tight max-w-2xl">
             3 things I strongly believe in.
           </h2>
         </div>
@@ -90,8 +90,8 @@ export default function StackedBeliefs() {
         {/* The Envelope / Pocket Container */}
         <div className="relative max-w-2xl mx-auto w-full" style={{ height: "650px" }}>
           
-          {/* Back of the Pocket (Darker Kraft Paper) */}
-          <div className="absolute bottom-0 left-0 right-0 h-[400px] rounded-b-xl z-0 shadow-inner" style={{ backgroundColor: "#8c6b4a", backgroundImage: "url('https://www.transparenttextures.com/patterns/cardboard.png')" }} />
+          {/* Back of the Pocket (Kraft Paper) */}
+          <div className="absolute bottom-0 left-0 right-0 h-[400px] rounded-b-xl z-0 shadow-inner" style={{ background: "linear-gradient(180deg, #967452 0%, #7c5c3d 100%)" }} />
 
           {/* The Stacked Cards */}
           {beliefs.map((belief, i) => (

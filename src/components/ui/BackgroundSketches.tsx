@@ -1,6 +1,6 @@
 export default function BackgroundSketches() {
   return (
-    <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <div className="absolute inset-0 pointer-events-none overflow-hidden z-0 opacity-45">
       {/* 1. Competitive Programming / ICPC Sketch (Top Right) */}
       <svg
         className="absolute -top-10 -right-10 w-[500px] h-[500px] opacity-10 text-text-1 rotate-12"

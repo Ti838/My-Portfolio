@@ -28,24 +28,26 @@ export default function HeaderStack({
   const announcementText = (settings.announcement_text || "").trim();
   const announcementLink = (settings.announcement_link || "").trim();
 
+  const showBanner = !isAdminRoute && announcementActive && Boolean(announcementText) && !bannerDismissed;
+
   return (
     <>
       {mounted && <AdminOverlay />}
-      {!isAdminRoute && announcementActive && announcementText && !bannerDismissed && (
-        <div className="relative z-[55] w-full bg-[var(--accent)] text-white px-4 py-2 text-center text-xs font-mono tracking-wide flex items-center justify-center gap-2">
-          <Megaphone size={13} className="shrink-0" />
+      {showBanner && (
+        <div className="fixed top-0 left-0 right-0 z-[55] h-8 w-full bg-[var(--accent)] text-white px-8 text-center text-[11px] font-mono tracking-wide flex items-center justify-center gap-2 shadow-sm">
+          <Megaphone size={12} className="shrink-0" />
           {announcementLink ? (
             <a
               href={announcementLink}
               target={announcementLink.startsWith("http") ? "_blank" : undefined}
               rel={announcementLink.startsWith("http") ? "noopener noreferrer" : undefined}
-              className="inline-flex items-center gap-1 underline underline-offset-2 hover:opacity-90"
+              className="inline-flex items-center gap-1 underline underline-offset-2 hover:opacity-90 truncate"
             >
-              <span>{announcementText}</span>
-              <ArrowUpRight size={12} />
+              <span className="truncate">{announcementText}</span>
+              <ArrowUpRight size={12} className="shrink-0" />
             </a>
           ) : (
-            <span>{announcementText}</span>
+            <span className="truncate">{announcementText}</span>
           )}
           <button
             onClick={() => setBannerDismissed(true)}
@@ -56,7 +58,7 @@ export default function HeaderStack({
           </button>
         </div>
       )}
-      {!isAdminRoute && <Navbar logoImage={personalInfo?.logoImage} />}
+      {!isAdminRoute && <Navbar logoImage={personalInfo?.logoImage} hasBanner={showBanner} />}
     </>
   );
 }

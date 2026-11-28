@@ -18,7 +18,13 @@ const navLinks = [
   { href: "/tools", label: "Tools", isAnchor: false },
 ];
 
-export default function Navbar({ logoImage }: { logoImage?: string }) {
+export default function Navbar({
+  logoImage,
+  hasBanner = false,
+}: {
+  logoImage?: string;
+  hasBanner?: boolean;
+}) {
   const { isAdmin } = useAdmin();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
@@ -56,7 +62,7 @@ export default function Navbar({ logoImage }: { logoImage?: string }) {
 
   return (
     <>
-      <header className={`fixed top-0 left-0 w-full md:left-16 md:right-16 md:w-auto z-50 transition-all duration-700 ${scrolled ? 'py-4' : 'py-8'}`}>
+      <header className={`fixed ${hasBanner ? 'top-8' : 'top-0'} left-0 w-full md:left-16 md:right-16 md:w-auto z-50 transition-all duration-500 ${scrolled ? 'py-3' : 'py-6'}`}>
         <div className="max-w-[1400px] mx-auto px-6 flex items-center justify-between">
           {/* Logo */}
           <Link href="/" className="relative z-50 group flex items-center gap-2.5">

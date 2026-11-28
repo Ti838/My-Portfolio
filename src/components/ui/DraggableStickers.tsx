@@ -78,7 +78,7 @@ export default function DraggableStickers() {
   const [visibleStickers, setVisibleStickers] = useState(stickers);
 
   return (
-    <div className="absolute inset-0 pointer-events-none z-[100] overflow-hidden">
+    <div className="hidden xl:block absolute inset-0 pointer-events-none z-20 overflow-hidden">
       {visibleStickers.map((sticker) => {
         const Icon = sticker.icon;
         return (

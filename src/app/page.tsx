@@ -92,7 +92,7 @@ export default async function HomePage() {
                       { number: personalInfo?.stats?.certificates || "4+", label: "Certificates" },
                       { number: personalInfo?.stats?.icpc_rank || "ICPC", label: "Ranked" },
                     ].map((stat) => (
-                      <div key={stat.label} className="card p-6 text-center group border-white/5 bg-white/[0.02]">
+                      <div key={stat.label} className="card p-6 text-center group">
                         <p className="display-md text-accent group-hover:scale-110 transition-transform duration-500">{stat.number}</p>
                         <p className="label text-text-3 mt-2">{stat.label}</p>
                       </div>
@@ -198,7 +198,7 @@ export default async function HomePage() {
 
                 return (
                   <ScrollReveal key={cat.id || cat.category} delay={i * 100} direction="up" className={gridSpans[i % gridSpans.length]}>
-                    <div className="card p-10 h-full group border-white/5 bg-white/[0.02] hover:bg-white/[0.04]">
+                    <div className="card p-10 h-full group">
                       <div className="flex items-center gap-4 mb-8">
                         <div className="w-12 h-12 rounded-2xl bg-accent-dim flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-white transition-all duration-500">
                           <Icon size={24} />
@@ -358,10 +358,10 @@ export default async function HomePage() {
             <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
               {education.map((edu: any, i: number) => (
                 <ScrollReveal key={edu.id} delay={i * 100} direction="up">
-                  <div className="card p-10 h-full group border-white/5 bg-white/[0.02]">
+                  <div className="card p-10 h-full group">
                     <div className="flex items-start gap-6">
                       {edu.logoUrl ? (
-                        <div className="w-16 h-16 rounded-2xl bg-white/[0.03] border border-white/5 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform relative overflow-hidden">
+                        <div className="w-16 h-16 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border)] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform relative overflow-hidden">
                           <Image src={edu.logoUrl} alt={edu.institution} fill className="object-contain p-3 grayscale group-hover:grayscale-0 transition-all" sizes="64px" />
                         </div>
                       ) : (
@@ -429,7 +429,7 @@ export default async function HomePage() {
 
                 <ScrollReveal direction="left" delay={200}>
                   <div className="space-y-6">
-                    <a href={`mailto:${personalInfo?.email}`} className="group flex items-center gap-6 p-4 rounded-3xl border border-white/5 bg-white/[0.02] hover:bg-white/[0.04] transition-all">
+                    <a href={`mailto:${personalInfo?.email}`} className="group flex items-center gap-6 p-4 rounded-3xl border border-[var(--border)] bg-[var(--bg-secondary)]/60 hover:border-[var(--accent)]/40 transition-all">
                       <div className="w-14 h-14 rounded-2xl bg-accent-dim flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-white transition-all duration-500">
                         <Mail size={24} />
                       </div>
@@ -439,7 +439,7 @@ export default async function HomePage() {
                       </div>
                     </a>
 
-                    <a href={`tel:${personalInfo?.phone}`} className="group flex items-center gap-6 p-4 rounded-3xl border border-white/5 bg-white/[0.02] hover:bg-white/[0.04] transition-all">
+                    <a href={`tel:${personalInfo?.phone}`} className="group flex items-center gap-6 p-4 rounded-3xl border border-[var(--border)] bg-[var(--bg-secondary)]/60 hover:border-[var(--accent)]/40 transition-all">
                       <div className="w-14 h-14 rounded-2xl bg-accent-dim flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-white transition-all duration-500">
                         <Phone size={24} />
                       </div>
