@@ -6,7 +6,7 @@ export async function POST(req: NextRequest) {
     const { token, secret, setupKey } = await req.json();
 
     // Guard: require the setup key to prevent unauthorized verification attempts
-    if (setupKey !== process.env.TOTP_SETUP_KEY) {
+    if (!process.env.TOTP_SETUP_KEY || setupKey !== process.env.TOTP_SETUP_KEY) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

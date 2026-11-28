@@ -11,13 +11,17 @@ import SmoothScroll from "@/components/layout/SmoothScroll";
 import VerticalStamps from "@/components/ui/VerticalStamps";
 import GlobalEffects from "@/components/ui/GlobalEffects";
 
-import { getPersonalInfo, getProjects, getAchievements, getExperiences, getEducation, getSkills, getSocialLinks } from "@/data/portfolio";
+import { getPersonalInfo, getProjects, getAchievements, getExperiences, getEducation, getSkills, getSocialLinks, getSiteSettingsMap } from "@/data/portfolio";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const personalInfo = await getPersonalInfo();
+  const [personalInfo, settings] = await Promise.all([
+    getPersonalInfo(),
+    getSiteSettingsMap(),
+  ]);
   const siteName = personalInfo?.name || "Timon Biswas";
-  const tagline = (personalInfo?.tagline || "").trim();
+  const tagline = (settings.site_tagline || personalInfo?.tagline || "").trim();
   const fullTitle = tagline ? `${siteName} — ${tagline}` : siteName;
+  const customFavicon = settings.favicon_url?.trim();
   
   return {
     metadataBase: (() => {
@@ -42,36 +46,47 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: `${siteName} Portfolio`,
       title: siteName,
       description: personalInfo?.bio || "Personal portfolio",
-      images: [{ url: "/images/profile.jpg", width: 800, height: 800, alt: siteName }],
+      images: [{ url: "/profile.jpg", width: 800, height: 800, alt: siteName }],
     },
     twitter: {
       card: "summary_large_image",
       title: siteName,
       description: personalInfo?.bio || "Personal portfolio",
-      images: ["/images/profile.jpg"],
+      images: ["/profile.jpg"],
     },
     robots: { index: true, follow: true },
-    icons: {
-      icon: [
-        { url: "/favicon.svg", type: "image/svg+xml" },
-        { url: "/favicon.png", type: "image/png" },
-      ],
-      shortcut: "/favicon.svg",
-      apple: "/favicon.png",
-    },
+    icons: customFavicon
+      ? {
+          icon: [{ url: customFavicon }],
+          shortcut: customFavicon,
+          apple: customFavicon,
+        }
+      : {
+          icon: [
+            { url: "/favicon.svg", type: "image/svg+xml" },
+            { url: "/favicon.png", type: "image/png" },
+          ],
+          shortcut: "/favicon.svg",
+          apple: "/favicon.png",
+        },
   };
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [personalInfo, projects, achievements, experiences, education, skillData, socialLinks] = await Promise.all([
+  const [personalInfo, projects, achievements, experiences, education, skillData, socialLinks, settings] = await Promise.all([
     getPersonalInfo(),
     getProjects(),
     getAchievements(),
     getExperiences(),
     getEducation(),
     getSkills(),
-    getSocialLinks()
+    getSocialLinks(),
+    getSiteSettingsMap()
   ]);
+
+  const accentColor = /^#[0-9a-fA-F]{6}$/.test(settings.accent_color || "")
+    ? settings.accent_color
+    : undefined;
 
   return (
     <html lang="en" suppressHydrationWarning className="overflow-x-hidden">
@@ -83,7 +98,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           rel="stylesheet"
         />
       </head>
-      <body suppressHydrationWarning className="antialiased noise-bg overflow-x-hidden" style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
+      <body
+        suppressHydrationWarning
+        className="antialiased noise-bg overflow-x-hidden"
+        style={{
+          background: "var(--bg-primary)",
+          color: "var(--text-primary)",
+          ...(accentColor ? ({ "--accent": accentColor } as React.CSSProperties) : {}),
+        }}
+      >
         <ThemeProvider>
           {/* Clean background established by globals.css */ }
           <SmoothScroll>
@@ -97,7 +120,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 
                 {/* Wrap main layout content in padding so it doesn't overlap with the side stamps (w-16 on md) */}
                 <div className="w-full flex-1 mx-auto max-w-full md:px-16">
-                  <HeaderStack personalInfo={personalInfo} />
+                  <HeaderStack personalInfo={personalInfo} settings={settings} />
                   <AdminModalsRenderer 
                     personalInfo={personalInfo} 
                     projects={projects} 

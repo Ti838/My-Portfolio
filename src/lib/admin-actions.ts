@@ -5,11 +5,11 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { Resend } from "resend";
 import { verifyTOTP } from "@/lib/totp";
+import { createSignedSessionToken, verifySignedSessionToken } from "@/lib/session";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
 const SESSION_COOKIE = "admin_session";
-const SESSION_VALUE = "authenticated";
 
 const TOTP_COOKIE = "totp_session";
 const TOTP_VALUE = "verified";
@@ -99,9 +99,10 @@ export async function loginAdminAction(email: string, emailOTP: string, totpToke
     // 3. Cleanup: Delete used OTP
     await supabase.from("auth_otps").delete().eq("id", otpRecord.id);
 
-    // 4. Set server-side session cookie (HTTP-only, secure)
+    // 4. Set server-side signed session cookie (HTTP-only, secure)
+    const signedToken = await createSignedSessionToken();
     const cookieStore = await cookies();
-    cookieStore.set(SESSION_COOKIE, SESSION_VALUE, {
+    cookieStore.set(SESSION_COOKIE, signedToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
@@ -123,7 +124,8 @@ export async function logoutAdminAction(): Promise<void> {
 
 export async function checkAdminAuth(): Promise<{ isAdmin: boolean }> {
   const cookieStore = await cookies();
-  return { isAdmin: cookieStore.get(SESSION_COOKIE)?.value === SESSION_VALUE };
+  const isAdmin = await verifySignedSessionToken(cookieStore.get(SESSION_COOKIE)?.value);
+  return { isAdmin };
 }
 
 async function requireAdmin(): Promise<void> {
@@ -161,6 +163,7 @@ export async function checkTotpSession(): Promise<{ verified: boolean }> {
 
 
 export async function getAllAdminData() {
+  await requireAdmin();
   const supabase = createAdminClient();
   
   // Try to get from localStorage (simulated via service-client side if it was real, 
@@ -347,6 +350,7 @@ export async function deleteProject(id: string) {
 }
 
 export async function getInboxMessages() {
+  await requireAdmin();
   const supabase = createAdminClient();
   if (!supabase) {
     return [
@@ -658,12 +662,28 @@ export async function uploadAdminAsset(params: {
   const supabase = createAdminClient();
   if (!supabase) throw new Error("Supabase not configured");
 
+  const allowedTypes = new Set([
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/gif",
+    "image/svg+xml",
+    "application/pdf",
+  ]);
+  if (!allowedTypes.has(params.contentType)) {
+    throw new Error("Unsupported file type.");
+  }
+
+  const bytes = Buffer.from(params.bytesBase64, "base64");
+  if (bytes.byteLength > 5 * 1024 * 1024) {
+    throw new Error("File exceeds 5MB upload limit.");
+  }
+
   const bucket = params.bucket ?? "portfolio";
   const folder = (params.folder ?? "assets").replace(/^\/+|\/+$/g, "");
   const safeName = params.filename.replace(/[^a-zA-Z0-9._-]/g, "-");
   const path = `${folder}/${Date.now()}-${safeName}`;
 
-  const bytes = Buffer.from(params.bytesBase64, "base64");
   const { error: uploadError } = await supabase.storage.from(bucket).upload(path, bytes, {
     contentType: params.contentType,
     upsert: true,
@@ -816,5 +836,135 @@ export async function updateSiteSetting(key: string, value: string) {
 
   if (error) throw error;
   revalidatePath("/");
+  return { success: true };
+}
+
+// ─── Skill Categories ───────────────────────────────────────────────────────
+
+export async function createSkillCategory(name: string) {
+  await requireAdmin();
+  const supabase = createAdminClient();
+  if (!supabase) throw new Error("Supabase not configured");
+
+  const { data, error } = await supabase
+    .from("skill_categories")
+    .insert([{ name: name.trim(), sort_order: 99 }])
+    .select()
+    .single();
+
+  if (error) throw error;
+  revalidatePath("/skills");
+  revalidatePath("/");
+  return data;
+}
+
+// ─── Blog Posts ─────────────────────────────────────────────────────────────
+
+export async function getBlogPostsAdmin() {
+  await requireAdmin();
+  const supabase = createAdminClient();
+  if (!supabase) return [];
+
+  const { data, error } = await supabase
+    .from("blog_posts")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function createBlogPost(data: {
+  title: string;
+  slug?: string;
+  excerpt: string;
+  content: string;
+  cover_image?: string;
+  tags: string[];
+  published: boolean;
+  reading_time?: number;
+}) {
+  await requireAdmin();
+  const supabase = createAdminClient();
+  if (!supabase) throw new Error("Supabase not configured");
+
+  const slug =
+    (data.slug || data.title)
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || `post-${Date.now()}`;
+
+  const wordCount = (data.content || "").trim().split(/\s+/).filter(Boolean).length;
+  const readingTime = data.reading_time || Math.max(1, Math.ceil(wordCount / 200));
+
+  const { error } = await supabase.from("blog_posts").insert([
+    {
+      title: data.title,
+      slug,
+      excerpt: data.excerpt,
+      content: data.content,
+      cover_image: data.cover_image || "",
+      tags: data.tags,
+      published: data.published,
+      reading_time: readingTime,
+      published_at: data.published ? new Date().toISOString() : null,
+    },
+  ]);
+
+  if (error) throw error;
+  revalidatePath("/blog");
+  return { success: true };
+}
+
+export async function updateBlogPost(
+  id: string,
+  data: {
+    title: string;
+    slug?: string;
+    excerpt: string;
+    content: string;
+    cover_image?: string;
+    tags: string[];
+    published: boolean;
+    reading_time?: number;
+  }
+) {
+  await requireAdmin();
+  const supabase = createAdminClient();
+  if (!supabase) throw new Error("Supabase not configured");
+
+  const wordCount = (data.content || "").trim().split(/\s+/).filter(Boolean).length;
+  const readingTime = data.reading_time || Math.max(1, Math.ceil(wordCount / 200));
+
+  const { error } = await supabase
+    .from("blog_posts")
+    .update({
+      title: data.title,
+      slug: data.slug,
+      excerpt: data.excerpt,
+      content: data.content,
+      cover_image: data.cover_image || "",
+      tags: data.tags,
+      published: data.published,
+      reading_time: readingTime,
+      published_at: data.published ? new Date().toISOString() : null,
+    })
+    .eq("id", id);
+
+  if (error) throw error;
+  revalidatePath("/blog");
+  if (data.slug) revalidatePath(`/blog/${data.slug}`);
+  return { success: true };
+}
+
+export async function deleteBlogPost(id: string) {
+  await requireAdmin();
+  const supabase = createAdminClient();
+  if (!supabase) throw new Error("Supabase not configured");
+
+  const { error } = await supabase.from("blog_posts").delete().eq("id", id);
+  if (error) throw error;
+  revalidatePath("/blog");
   return { success: true };
 }

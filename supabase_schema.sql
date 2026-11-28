@@ -139,13 +139,24 @@ CREATE TABLE IF NOT EXISTS blog_posts (
 );
 
 -- ══ Row Level Security (RLS) ══
-ALTER TABLE personal_info DISABLE ROW LEVEL SECURITY;
-ALTER TABLE projects DISABLE ROW LEVEL SECURITY;
-ALTER TABLE achievements DISABLE ROW LEVEL SECURITY;
-ALTER TABLE experiences DISABLE ROW LEVEL SECURITY;
-ALTER TABLE education DISABLE ROW LEVEL SECURITY;
-ALTER TABLE skill_categories DISABLE ROW LEVEL SECURITY;
-ALTER TABLE skills DISABLE ROW LEVEL SECURITY;
-ALTER TABLE social_links DISABLE ROW LEVEL SECURITY;
-ALTER TABLE messages DISABLE ROW LEVEL SECURITY;
-ALTER TABLE blog_posts DISABLE ROW LEVEL SECURITY;
+ALTER TABLE personal_info ENABLE ROW LEVEL SECURITY;
+ALTER TABLE projects ENABLE ROW LEVEL SECURITY;
+ALTER TABLE achievements ENABLE ROW LEVEL SECURITY;
+ALTER TABLE experiences ENABLE ROW LEVEL SECURITY;
+ALTER TABLE education ENABLE ROW LEVEL SECURITY;
+ALTER TABLE skill_categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE skills ENABLE ROW LEVEL SECURITY;
+ALTER TABLE social_links ENABLE ROW LEVEL SECURITY;
+ALTER TABLE messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE blog_posts ENABLE ROW LEVEL SECURITY;
+
+-- Public read-only policies for non-sensitive portfolio tables
+-- (personal_info, messages, auth_otps, site_settings remain locked to service_role only)
+CREATE POLICY IF NOT EXISTS "Public read projects" ON projects FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY IF NOT EXISTS "Public read achievements" ON achievements FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY IF NOT EXISTS "Public read experiences" ON experiences FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY IF NOT EXISTS "Public read education" ON education FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY IF NOT EXISTS "Public read skill_categories" ON skill_categories FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY IF NOT EXISTS "Public read skills" ON skills FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY IF NOT EXISTS "Public read social_links" ON social_links FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY IF NOT EXISTS "Public read published blog_posts" ON blog_posts FOR SELECT TO anon, authenticated USING (published = true);

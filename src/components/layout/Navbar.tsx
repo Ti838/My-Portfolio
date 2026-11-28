@@ -59,16 +59,23 @@ export default function Navbar({ logoImage }: { logoImage?: string }) {
       <header className={`fixed top-0 left-0 w-full md:left-16 md:right-16 md:w-auto z-50 transition-all duration-700 ${scrolled ? 'py-4' : 'py-8'}`}>
         <div className="max-w-[1400px] mx-auto px-6 flex items-center justify-between">
           {/* Logo */}
-          <Link href="/" className="relative z-50 group flex items-center gap-3">
+          <Link href="/" className="relative z-50 group flex items-center gap-2.5">
+            {logoImage && (
+              <img
+                src={logoImage}
+                alt="Timon Biswas Logo"
+                className="w-7 h-7 rounded-lg object-contain"
+              />
+            )}
             <span className="font-display text-2xl font-bold tracking-tighter text-ethereal-text-1">
               Timon Biswas<span className="text-ethereal-accent">.</span>
             </span>
           </Link>
 
           {/* Center Nav - Floating Dock style when scrolled */}
-          <nav className={`hidden md:flex items-center gap-1 p-1 transition-all duration-700 ${
+          <nav className={`hidden md:flex items-center gap-1 p-1 transition-all duration-500 ${
             scrolled 
-              ? 'bg-ethereal-surface/50 backdrop-blur-md border border-white/5 rounded-full px-2 py-1 shadow-2xl scale-95 translate-y-2' 
+              ? 'bg-[var(--bg-secondary)]/85 backdrop-blur-xl border border-[var(--border)] rounded-full px-2 py-1 shadow-xl' 
               : 'bg-transparent'
           }`}>
             {navLinks.map((link) => {
@@ -86,9 +93,9 @@ export default function Navbar({ logoImage }: { logoImage?: string }) {
                       setOpen(false);
                     }
                   }}
-                  className={`px-4 py-1.5 rounded-full text-[11px] font-sans uppercase tracking-[0.2em] transition-all duration-500 ${
+                  className={`px-4 py-1.5 rounded-full text-[11px] font-sans uppercase tracking-[0.2em] transition-all duration-300 ${
                     isActive 
-                      ? 'text-ethereal-text-1 bg-white/[0.05]' 
+                      ? 'text-ethereal-text-1 bg-[var(--accent-dim)] border border-[var(--accent)]/20' 
                       : 'text-ethereal-text-2 hover:text-ethereal-text-1'
                   }`}
                 >

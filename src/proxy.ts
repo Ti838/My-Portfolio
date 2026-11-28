@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { verifySignedSessionToken } from "@/lib/session";
 
 const SESSION_COOKIE = "admin_session";
-const SESSION_VALUE = "authenticated";
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const session = request.cookies.get(SESSION_COOKIE);
-  const isAuthenticated = session?.value === SESSION_VALUE;
+  const isAuthenticated = await verifySignedSessionToken(session?.value);
 
   // 1. Protect admin builder and dashboard routes
   if (pathname.startsWith("/admin") && 
@@ -16,7 +16,6 @@ export function proxy(request: NextRequest) {
       pathname !== "/admin") {
     
     if (!isAuthenticated) {
-      // Redirect to login if not authenticated
       const url = new URL("/admin", request.url);
       return NextResponse.redirect(url);
     }
@@ -24,7 +23,7 @@ export function proxy(request: NextRequest) {
 
   // 2. Redirect logged-in users away from the login page
   if (pathname === "/admin" && isAuthenticated) {
-    const url = new URL("/admin/builder", request.url);
+    const url = new URL("/admin/dashboard", request.url);
     return NextResponse.redirect(url);
   }
 

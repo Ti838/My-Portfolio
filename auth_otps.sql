@@ -10,5 +10,5 @@ CREATE TABLE IF NOT EXISTS auth_otps (
 -- Index for faster lookups
 CREATE INDEX IF NOT EXISTS idx_auth_otps_email ON auth_otps(email);
 
--- Optional: RLS Policy (Disable for simplicity if using service_role, but here is a basic one)
-ALTER TABLE auth_otps DISABLE ROW LEVEL SECURITY;
+-- RLS enabled with no public policies (service_role only)
+ALTER TABLE auth_otps ENABLE ROW LEVEL SECURITY;

@@ -168,9 +168,18 @@ function TiltCard({
   );
 }
 
-export default function InteractiveProjectMockups({ projects }: { projects: Project[] }) {
+import Link from "next/link";
+
+export default function InteractiveProjectMockups({
+  projects,
+  maxInitial = 6,
+}: {
+  projects: Project[];
+  maxInitial?: number;
+}) {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState("all");
+  const [showAll, setShowAll] = useState(false);
 
   const allProjects = projects.length > 0 ? projects : [];
 
@@ -641,15 +650,42 @@ export default function InteractiveProjectMockups({ projects }: { projects: Proj
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <AnimatePresence mode="popLayout">
-              {filteredProjects.map((project, idx) => (
-                <TiltCard key={project.id} project={project}>
-                  {renderEmbeddedMockup(project, idx)}
-                </TiltCard>
-              ))}
-            </AnimatePresence>
-          </div>
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <AnimatePresence mode="popLayout">
+                {(showAll || searchQuery.trim() || activeFilter !== "all"
+                  ? filteredProjects
+                  : filteredProjects.slice(0, maxInitial)
+                ).map((project, idx) => (
+                  <TiltCard key={project.id} project={project}>
+                    {renderEmbeddedMockup(project, idx)}
+                  </TiltCard>
+                ))}
+              </AnimatePresence>
+            </div>
+
+            {filteredProjects.length > maxInitial && !searchQuery.trim() && activeFilter === "all" && (
+              <div className="mt-8 pt-6 border-t border-stone-200/80 dark:border-zinc-900/80 flex flex-wrap items-center justify-between gap-4">
+                <p className="font-mono text-[10px] uppercase tracking-widest text-stone-500 dark:text-zinc-500">
+                  Showing {showAll ? filteredProjects.length : Math.min(maxInitial, filteredProjects.length)} of {filteredProjects.length} projects
+                </p>
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => setShowAll((prev) => !prev)}
+                    className="px-4 py-2 rounded-full border border-stone-300 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 font-mono text-[10px] uppercase tracking-wider text-stone-800 dark:text-zinc-200 hover:border-accent transition-colors"
+                  >
+                    {showAll ? "Show Featured (6)" : `Expand All (+${filteredProjects.length - maxInitial})`}
+                  </button>
+                  <Link
+                    href="/projects"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-accent text-white font-mono text-[10px] uppercase tracking-wider hover:opacity-90 transition-opacity"
+                  >
+                    Full Archive <ArrowUpRight size={12} />
+                  </Link>
+                </div>
+              </div>
+            )}
+          </>
         )}
 
       </div>

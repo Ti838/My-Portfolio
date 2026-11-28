@@ -81,6 +81,7 @@ const staticSocialLinks: SocialLink[] = [
   { label: "GitHub", url: "https://github.com/Ti838", icon: "FiGithub" },
   { label: "LinkedIn", url: "https://www.linkedin.com/in/timon-biswas-83493a328/", icon: "FiLinkedin" },
   { label: "Codeforces", url: "https://codeforces.com/profile/Timon15", icon: "FiCode" },
+  { label: "BITA STUDIO", url: "https://bita-studio.vercel.app/", icon: "FiGlobe" },
   { label: "WhatsApp", url: "https://wa.me/+8801779976858", icon: "FiMessageCircle" },
 ];
 
@@ -323,48 +324,83 @@ export async function getPersonalInfo() {
   };
 }
 
-export async function getProjects() {
-  try {
-    // Fetch directly from GitHub API for real-time updates
-    const res = await fetch("https://api.github.com/users/Ti838/repos?sort=updated&direction=desc&per_page=100", { 
-      next: { revalidate: 3600 } 
-    });
-    
-    if (!res.ok) {
-      console.error("GitHub API error:", res.status);
-      return staticProjects;
+export async function getProjects(): Promise<Project[]> {
+  let dbProjects: Project[] = [];
+  const supabase = createAdminClient();
+
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("projects")
+        .select("*")
+        .order("sort_order", { ascending: true });
+
+      if (!error && data && data.length > 0) {
+        dbProjects = data.map((p: any) => ({
+          id: p.id,
+          title: p.title,
+          description: p.description || "",
+          techStack: p.tags || p.tech_stack || [],
+          imageUrl: p.image_url || undefined,
+          liveUrl: p.live_url || "",
+          githubUrl: p.github_url || "",
+          featured: p.featured ?? true,
+          status: (p.status as Project["status"]) || "completed",
+        }));
+      }
+    } catch (err) {
+      console.warn("Supabase projects fetch failed, falling back:", err);
     }
-    
-    const repos = await res.json();
-    
-    const excluded = ["ti838", "portfolio", "readme", "sandbox", "test"];
-    const projects = repos
-      .filter((repo: any) => {
-        const name = repo.name.toLowerCase();
-        return !repo.fork && !excluded.some(ex => name.includes(ex));
-      }) // Exclude forks and non-project profile/portfolio repos
-      .map((repo: any) => {
-        const nameLower = repo.name.toLowerCase();
-        let liveUrl = repo.homepage || "";
-        if (nameLower === "nextgen") {
-          liveUrl = "https://nextgenyouthclub.vercel.app/";
-        }
-        return {
-          id: repo.name,
-          title: repo.name.replace(/-/g, " ").replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase()), // Title Case
-          description: repo.description || "An innovative project developed by Timon Biswas.",
-          techStack: repo.language ? [repo.language, ...(repo.topics || [])].slice(0, 4) : (repo.topics || []).slice(0, 4),
-          githubUrl: repo.html_url,
-          liveUrl: liveUrl,
-          featured: true, // Make all fetched GitHub projects appear in the mockup
-        };
-      });
-      
-    return projects.length > 0 ? projects : staticProjects;
+  }
+
+  let githubProjects: Project[] = [];
+  try {
+    const res = await fetch("https://api.github.com/users/Ti838/repos?sort=updated&direction=desc&per_page=100", {
+      next: { revalidate: 3600 },
+    });
+
+    if (res.ok) {
+      const repos = await res.json();
+      const excluded = ["ti838", "portfolio", "readme", "sandbox", "test"];
+      githubProjects = repos
+        .filter((repo: any) => {
+          const name = repo.name.toLowerCase();
+          return !repo.fork && !excluded.some((ex) => name.includes(ex));
+        })
+        .map((repo: any) => {
+          const nameLower = repo.name.toLowerCase();
+          let liveUrl = repo.homepage || "";
+          if (nameLower === "nextgen") {
+            liveUrl = "https://nextgenyouthclub.vercel.app/";
+          }
+          return {
+            id: repo.name,
+            title: repo.name.replace(/-/g, " ").replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase()),
+            description: repo.description || "An innovative project developed by Timon Biswas.",
+            techStack: repo.language ? [repo.language, ...(repo.topics || [])].slice(0, 4) : (repo.topics || []).slice(0, 4),
+            githubUrl: repo.html_url,
+            liveUrl,
+            featured: true,
+            status: nameLower.includes("philomedis") ? "in-progress" : "completed",
+          } as Project;
+        });
+    }
   } catch (err) {
     console.error("Failed to fetch GitHub projects:", err);
-    return staticProjects;
   }
+
+  if (dbProjects.length > 0) {
+    const dbUrls = new Set(dbProjects.map((p) => (p.githubUrl || "").toLowerCase()).filter(Boolean));
+    const dbTitles = new Set(dbProjects.map((p) => p.title.toLowerCase()));
+    const extraGithub = githubProjects.filter(
+      (gp) =>
+        (!gp.githubUrl || !dbUrls.has(gp.githubUrl.toLowerCase())) &&
+        !dbTitles.has(gp.title.toLowerCase())
+    );
+    return [...dbProjects, ...extraGithub];
+  }
+
+  return githubProjects.length > 0 ? githubProjects : staticProjects;
 }
 
 export async function getSkills() {
@@ -419,4 +455,18 @@ export async function getSocialLinks() {
   if (!supabase) return staticSocialLinks;
   const { data, error } = await supabase.from("social_links").select("*").order("sort_order", { ascending: true });
   return (error || !data || data.length === 0) ? staticSocialLinks : data;
+}
+
+export async function getSiteSettingsMap(): Promise<Record<string, string>> {
+  const supabase = createAdminClient();
+  if (!supabase) return {};
+  const { data, error } = await supabase.from("site_settings").select("key, value");
+  if (error || !data) return {};
+  const map: Record<string, string> = {};
+  for (const row of data) {
+    if (row.key && row.value !== null && row.value !== undefined) {
+      map[row.key] = row.value;
+    }
+  }
+  return map;
 }

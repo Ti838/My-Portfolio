@@ -14,8 +14,14 @@ export async function POST(req: Request) {
 
     const { name, email, subject: msgSubject, message } = await req.json();
 
-    if (!name || !email || !message) {
+    if (!name?.trim() || !email?.trim() || !message?.trim()) {
       return NextResponse.json({ error: "Missing required fields." }, { status: 400 });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      return NextResponse.json({ error: "Invalid email address." }, { status: 400 });
+    }
+    if (name.length > 120 || email.length > 160 || (msgSubject && msgSubject.length > 200) || message.length > 5000) {
+      return NextResponse.json({ error: "Input exceeds allowed length." }, { status: 400 });
     }
 
     // Insert into Supabase

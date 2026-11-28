@@ -4,7 +4,7 @@ import Image from "next/image";
 
 import { Code, Monitor, Award, Mic, Globe, ExternalLink, ArrowUpRight, Phone, Mail, GraduationCap } from "lucide-react";
 import { FiGithub } from "react-icons/fi";
-import { getPersonalInfo, getAchievements, getSkills, getProjects, getExperiences, getEducation } from "@/data/portfolio";
+import { getPersonalInfo, getAchievements, getSkills, getProjects, getExperiences, getEducation, getSiteSettingsMap } from "@/data/portfolio";
 import EditableSection from "@/components/admin/EditableSection";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import AwardsList from "@/components/sections/AwardsList";
@@ -14,18 +14,32 @@ import StackedBeliefs from "@/components/sections/StackedBeliefs";
 import InteractiveProjectMockups from "@/components/ui/InteractiveProjectMockups";
 
 export default async function HomePage() {
-  const personalInfo = await getPersonalInfo();
-
-  const [achievements, skillCategories, projects, experiences, education] = await Promise.all([
+  const [personalInfo, achievements, skillCategories, projects, experiences, education, settings] = await Promise.all([
+    getPersonalInfo(),
     getAchievements(),
     getSkills(),
     getProjects(),
     getExperiences(),
-    getEducation()
+    getEducation(),
+    getSiteSettingsMap()
   ]);
 
   const icons: any = { Code, Monitor, Award, Mic, Tool: Monitor };
-  const copy = personalInfo?.stats?.siteCopy || {};
+  const baseCopy = personalInfo?.stats?.siteCopy || {};
+  const copy = {
+    ...baseCopy,
+    aboutLabel: settings.about_label || baseCopy.aboutLabel,
+    aboutTitle: settings.about_title || baseCopy.aboutTitle,
+    skillsLabel: settings.skills_label || baseCopy.skillsLabel,
+    skillsTitle: settings.skills_title || baseCopy.skillsTitle,
+    projectsLabel: settings.projects_label || baseCopy.projectsLabel,
+    projectsTitle: settings.projects_title || baseCopy.projectsTitle,
+    experienceLabel: settings.experience_label || baseCopy.experienceLabel,
+    experienceTitle: settings.experience_title || baseCopy.experienceTitle,
+    contactLabel: settings.contact_label || baseCopy.contactLabel,
+    contactTitle: settings.contact_title || baseCopy.contactTitle,
+    contactSummary: settings.contact_summary || baseCopy.contactSummary,
+  };
 
   return (
     <>
@@ -84,6 +98,41 @@ export default async function HomePage() {
                       </div>
                     ))}
                   </div>
+                </ScrollReveal>
+
+                {/* BITA STUDIO Founder Spotlight */}
+                <ScrollReveal direction="up" delay={350}>
+                  <a
+                    href={settings.org_url || "https://bita-studio.vercel.app/"}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center gap-5 p-5 rounded-2xl border border-[var(--border)] bg-[var(--bg-secondary)]/70 hover:border-sky-500/40 transition-all duration-300"
+                  >
+                    <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-slate-950/80 border border-sky-500/20 p-1.5 flex-shrink-0">
+                      <Image
+                        src={settings.org_logo || "/images/bita-studio-logo.png"}
+                        alt={settings.org_name || "BITA STUDIO"}
+                        fill
+                        className="object-contain p-1 group-hover:scale-105 transition-transform duration-300"
+                        sizes="56px"
+                        unoptimized
+                      />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-sky-400">
+                          {settings.org_role || "Founder · Technology Organization"}
+                        </span>
+                      </div>
+                      <h3 className="font-display font-bold text-lg text-text-1 group-hover:text-sky-400 transition-colors truncate">
+                        {settings.org_name || "BITA STUDIO"}
+                      </h3>
+                      <p className="text-xs text-text-2 truncate">
+                        {settings.org_tagline || "Building Ideas. Engineering the Future."}
+                      </p>
+                    </div>
+                    <ArrowUpRight size={18} className="text-text-3 group-hover:text-sky-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all flex-shrink-0" />
+                  </a>
                 </ScrollReveal>
 
                 <ScrollReveal direction="up" delay={400}>
@@ -202,22 +251,22 @@ export default async function HomePage() {
 
             {/* Non-featured Projects Grid */}
             {projects.filter((p: any) => !p.featured).length > 0 && (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-32">
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-16">
                 {projects.filter((p: any) => !p.featured).map((p: any, i: number) => (
                   <ScrollReveal key={p.id} delay={i * 80} direction="up">
-                    <div className="card p-8 h-full flex flex-col group border-white/5 bg-white/[0.02]">
+                    <div className="card p-8 h-full flex flex-col group">
                       <h3 className="heading text-text-1 mb-3 group-hover:text-accent transition-colors">{p.title}</h3>
                       <p className="body text-sm mb-6 flex-grow leading-relaxed">{p.description}</p>
                       
                       <div className="flex flex-wrap gap-1.5 mb-6">
                         {(p.techStack || p.tags || []).map((t: string) => (
-                          <span key={t} className="font-mono text-[9px] text-text-3 uppercase tracking-wider px-2 py-0.5 border border-white/5 rounded-full">
+                          <span key={t} className="font-mono text-[9px] text-text-3 uppercase tracking-wider px-2 py-0.5 border border-[var(--border)] rounded-full">
                             {t}
                           </span>
                         ))}
                       </div>
 
-                      <div className="flex gap-4 pt-4 border-t border-white/5">
+                      <div className="flex gap-4 pt-4 border-t border-[var(--border)]">
                         {p.githubUrl && (
                           <a href={p.githubUrl} target="_blank" rel="noopener noreferrer" className="text-text-3 hover:text-accent transition-colors">
                             <FiGithub size={18} />
@@ -257,10 +306,10 @@ export default async function HomePage() {
 
               {experiences.map((exp: any, i: number) => (
                 <ScrollReveal key={exp.id} delay={i * 100} direction={i % 2 === 0 ? "left" : "right"}>
-                  <div className={`relative flex flex-col md:flex-row items-center gap-8 ${i % 2 === 0 ? 'md:flex-row-reverse' : ''}`}>
+                  <div className={`relative pl-12 md:pl-0 flex flex-col md:flex-row items-center gap-8 ${i % 2 === 0 ? 'md:flex-row-reverse' : ''}`}>
                     {/* Content */}
                     <div className="flex-1 w-full md:w-auto">
-                      <div className="card p-8 group border-white/5 bg-white/[0.02] hover:bg-white/[0.04]">
+                      <div className="card p-8 group">
                         <div className="flex flex-col gap-2 mb-4">
                           <span className="font-mono text-[10px] text-accent uppercase tracking-widest">{exp.duration}</span>
                           <h3 className="heading text-text-1 text-lg group-hover:text-accent transition-colors">{exp.title}</h3>
@@ -271,7 +320,7 @@ export default async function HomePage() {
                         {exp.tags && (
                           <div className="flex flex-wrap gap-2 mt-6">
                             {exp.tags.map((tag: string) => (
-                              <span key={tag} className="skill-pill bg-white/[0.03] border-white/5 text-[9px]">
+                              <span key={tag} className="skill-pill text-[9px]">
                                 {tag}
                               </span>
                             ))}
@@ -281,7 +330,7 @@ export default async function HomePage() {
                     </div>
 
                     {/* Timeline Point */}
-                    <div className="absolute left-[20px] md:left-1/2 md:-translate-x-1/2 w-3 h-3 rounded-full bg-accent border-4 border-bg-primary shadow-[0_0_15px_rgba(var(--accent-rgb),0.5)] z-10" />
+                    <div className="absolute left-[14px] md:left-1/2 md:-translate-x-1/2 w-3 h-3 rounded-full bg-accent border-4 border-bg-primary shadow-[0_0_15px_rgba(var(--accent-rgb),0.5)] z-10" />
 
                     {/* Spacer */}
                     <div className="flex-1 hidden md:block" />

@@ -102,7 +102,7 @@ export default function Hero({ personalInfo }: { personalInfo?: any }) {
 
             {/* Available pill */}
             <motion.div variants={fadeUp} initial="initial" animate="animate" transition={{ duration: 0.7, delay: 0.1 }}>
-              <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full border border-white/10 bg-white/[0.02]">
+              <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full border border-[var(--border)] bg-[var(--bg-secondary)]/70 backdrop-blur-md">
                 <span className="relative flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-green-400" />
@@ -148,38 +148,18 @@ export default function Hero({ personalInfo }: { personalInfo?: any }) {
               >
                 let&apos;s chat!
               </MagneticButton>
-              
-              {/* Premium Download CV Button */}
-              <a
-                href={resumeUrl || "#"}
-                target={resumeUrl ? "_blank" : "_self"}
-                rel="noopener noreferrer"
-                onClick={(e) => {
-                  if (!resumeUrl) {
-                    e.preventDefault();
-                    alert("Please upload your CV in the Admin Dashboard first!");
-                  }
-                }}
-                className="group relative flex items-center gap-3 px-6 py-3.5 rounded-full border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] transition-all duration-300 overflow-hidden"
-              >
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-[200%] group-hover:animate-[shimmer_2s_infinite]" />
-                <span className="relative font-mono text-[11px] uppercase tracking-[0.2em] text-ethereal-text-1">Download CV</span>
-                <span className="relative flex items-center justify-center w-6 h-6 rounded-full bg-ethereal-accent/20 text-ethereal-accent group-hover:bg-ethereal-accent group-hover:text-white transition-colors">
-                  <ArrowDown size={12} />
-                </span>
-              </a>
 
               <a
                 href="#projects"
                 onClick={e => { e.preventDefault(); document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" }); }}
-                className="btn-ghost ml-2"
+                className="btn-ghost"
               >
                 View Work <ArrowDown size={14} />
               </a>
             </motion.div>
 
             {/* Stats */}
-            <motion.div variants={fadeUp} initial="initial" animate="animate" transition={{ duration: 0.8, delay: 0.55 }} className="flex items-center gap-10 pt-4 border-t border-white/5">
+            <motion.div variants={fadeUp} initial="initial" animate="animate" transition={{ duration: 0.8, delay: 0.55 }} className="flex items-center gap-10 pt-4 border-t border-[var(--border)]">
               {[
                 { label: "Projects shipped", value: parseNum(stats.projects), suffix: "+" },
                 { label: "Certifications", value: parseNum(stats.certificates), suffix: "+" },

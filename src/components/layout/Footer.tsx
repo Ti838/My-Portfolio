@@ -1,6 +1,7 @@
 // REFINED
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useAdmin } from "@/components/admin/AdminProvider";
 import { Mail, ExternalLink, ArrowUpRight, Sparkles } from "lucide-react";
 import { SiCodeforces } from "react-icons/si";
@@ -40,12 +41,26 @@ const socialBrandConfig: Record<string, { icon: any; color: string; hoverBg: str
     shadowColor: "shadow-[#25d366]/20",
     accentColor: "rgba(37, 211, 102, 0.15)",
   },
+  "bita studio": {
+    icon: ExternalLink,
+    color: "group-hover:text-[#0ea5e9]",
+    hoverBg: "hover:bg-[#0ea5e9]/10 hover:border-[#0ea5e9]/30",
+    shadowColor: "shadow-[#0ea5e9]/20",
+    accentColor: "rgba(14, 165, 233, 0.15)",
+  },
 };
 
 export default function Footer({ socialLinks = [], tagline }: { socialLinks?: any[]; tagline?: string }) {
+  const pathname = usePathname();
   const { isAdmin } = useAdmin();
   const [checkedItems, setCheckedItems] = useState<Record<number, boolean>>({});
   const [activeMeme, setActiveMeme] = useState<number | null>(null);
+
+  if (pathname?.startsWith("/admin")) {
+    return null;
+  }
+
+  const isHome = pathname === "/";
 
   const playMemeSound = () => {
     try {
@@ -90,8 +105,10 @@ export default function Footer({ socialLinks = [], tagline }: { socialLinks?: an
 
   return (
     <footer className="relative bg-ethereal-bg border-t border-ethereal-border overflow-hidden">
-      {/* Main content - Notebook style */}
-      <div className="max-w-[1000px] mx-auto px-6 pt-32 pb-16 flex justify-center">
+      {/* Main content - Notebook style (Homepage only) */}
+      {isHome && (
+        <>
+          <div className="max-w-[1000px] mx-auto px-6 pt-32 pb-16 flex justify-center">
         <div className="relative bg-[#FAF7F2] rounded-3xl p-8 md:p-12 shadow-2xl overflow-hidden w-full max-w-4xl border-2 border-ethereal-accent/20 rotate-[-1deg] transition-transform hover:rotate-0 duration-500">
           
           {/* Notebook lines */}
@@ -173,8 +190,10 @@ export default function Footer({ socialLinks = [], tagline }: { socialLinks?: an
         </div>
       </div>
 
-      {/* Lyric ticker — Jackie Zhang signature */}
-      <LyricTicker />
+          {/* Lyric ticker — Jackie Zhang signature */}
+          <LyricTicker />
+        </>
+      )}
 
       {/* Bottom bar */}
       <div className="max-w-[1200px] mx-auto px-6 pt-12 pb-16 flex flex-col items-center gap-10">
@@ -200,7 +219,7 @@ export default function Footer({ socialLinks = [], tagline }: { socialLinks?: an
                 rel="noopener noreferrer"
                 whileHover={{ y: -6, scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className={`flex items-center gap-3.5 px-6 py-4 rounded-2xl bg-white/[0.02] border border-white/5 backdrop-blur-md transition-all duration-300 shadow-md ${config.hoverBg} group`}
+                className={`flex items-center gap-3.5 px-6 py-4 rounded-2xl bg-[var(--bg-secondary)]/70 border border-[var(--border)] backdrop-blur-md transition-all duration-300 shadow-md ${config.hoverBg} group`}
                 style={{
                   boxShadow: `0 8px 30px -10px ${config.accentColor.replace('0.15', '0.08')}`
                 }}

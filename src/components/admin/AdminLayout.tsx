@@ -5,10 +5,11 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAdmin } from "@/components/admin/AdminProvider";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 import {
   LayoutDashboard, User, Zap, FolderKanban, Briefcase, GraduationCap, 
-  Sparkles, MessageSquareQuote, FileText, Mail, Settings, Image as ImageIcon,
-  ExternalLink, LogOut, Menu, X, ChevronRight
+  Award, FileText, Mail, Settings,
+  ExternalLink, LogOut, Menu, X, ChevronRight, Download
 } from "lucide-react";
 
 const sidebarItems = [
@@ -18,8 +19,10 @@ const sidebarItems = [
   { href: "/admin/dashboard/projects", label: "Projects", icon: FolderKanban },
   { href: "/admin/dashboard/experience", label: "Experience", icon: Briefcase },
   { href: "/admin/dashboard/education", label: "Education", icon: GraduationCap },
+  { href: "/admin/dashboard/achievements", label: "Achievements", icon: Award },
   { href: "/admin/dashboard/blog", label: "Blog Posts", icon: FileText },
   { href: "/admin/dashboard/messages", label: "Messages", icon: Mail, badge: true },
+  { href: "/admin/download", label: "Download CV", icon: Download },
   { href: "/admin/dashboard/settings", label: "Site Settings", icon: Settings },
 ];
 
@@ -127,6 +130,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
 
           <div className="flex items-center gap-3">
+            <ThemeToggle compact />
             <Link href="/" target="_blank" className="hidden md:flex btn-ghost text-xs py-2 px-4">
               <ExternalLink size={12} /> View Live Site
             </Link>

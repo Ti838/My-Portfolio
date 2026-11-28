@@ -11,8 +11,8 @@ CREATE TABLE IF NOT EXISTS site_settings (
   updated_at  TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Disable RLS (same as other tables)
-ALTER TABLE site_settings DISABLE ROW LEVEL SECURITY;
+-- RLS enabled with no public policies (service_role only)
+ALTER TABLE site_settings ENABLE ROW LEVEL SECURITY;
 
 -- Seed default site settings
 INSERT INTO site_settings (key, value, type, label, description) VALUES
@@ -36,5 +36,10 @@ INSERT INTO site_settings (key, value, type, label, description) VALUES
   ('contact_title',       'Let''s build the exceptional together.',                                'text',     'Contact Title',        'Main heading in contact section'),
   ('contact_summary',     'Currently seeking new opportunities. If you have a project in mind, let''s start the conversation.', 'textarea', 'Contact Summary', 'Paragraph below the contact title'),
   ('accent_color',        '#6366f1',                                                               'color',    'Accent Color',         'Primary accent color used across the site'),
-  ('favicon_url',         '/favicon.svg',                                                          'image_url','Favicon URL',          'URL to the site favicon')
+  ('favicon_url',         '/favicon.svg',                                                          'image_url','Favicon URL',          'URL to the site favicon'),
+  ('org_name',            'BITA STUDIO',                                                           'text',     'Organization Name',    'Organization or studio name shown on homepage'),
+  ('org_role',            'Founder · Technology Organization',                                     'text',     'Organization Role',    'Your role in the organization'),
+  ('org_tagline',         'Building Ideas. Engineering the Future.',                               'text',     'Organization Tagline', 'Short tagline for the organization'),
+  ('org_url',             'https://bita-studio.vercel.app/',                                       'text',     'Organization URL',     'Website URL for the organization'),
+  ('org_logo',            '/images/bita-studio-logo.png',                                          'image_url','Organization Logo',    'Logo image for your organization')
 ON CONFLICT (key) DO NOTHING;
