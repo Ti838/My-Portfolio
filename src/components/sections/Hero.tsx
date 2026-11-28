@@ -66,7 +66,15 @@ function AnimatedCounter({ target, duration = 1500 }: { target: number; duration
 }
 
 // ── Main Hero ─────────────────────────────────────────────────────────────────
-export default function Hero({ personalInfo }: { personalInfo?: any }) {
+export default function Hero({
+  personalInfo,
+  projectCount,
+  certificateCount,
+}: {
+  personalInfo?: any;
+  projectCount?: number;
+  certificateCount?: number;
+}) {
   const name = personalInfo?.name || "Timon Biswas";
   const firstName = name.split(" ")[0];
   const lastName = name.split(" ").slice(1).join(" ");
@@ -76,6 +84,8 @@ export default function Hero({ personalInfo }: { personalInfo?: any }) {
   const stats = personalInfo?.stats || { projects: "14", certificates: "4" };
 
   const parseNum = (val: string) => parseInt(val?.replace(/\D/g, "") || "0", 10);
+  const liveProjects = typeof projectCount === "number" ? projectCount : parseNum(stats.projects);
+  const liveCertificates = typeof certificateCount === "number" ? certificateCount : parseNum(stats.certificates);
 
   const fadeUp = {
     initial: { opacity: 0, y: 40 },
@@ -161,8 +171,8 @@ export default function Hero({ personalInfo }: { personalInfo?: any }) {
             {/* Stats */}
             <motion.div variants={fadeUp} initial="initial" animate="animate" transition={{ duration: 0.8, delay: 0.55 }} className="flex items-center gap-10 pt-4 border-t border-[var(--border)]">
               {[
-                { label: "Projects shipped", value: parseNum(stats.projects), suffix: "+" },
-                { label: "Certifications", value: parseNum(stats.certificates), suffix: "+" },
+                { label: "Projects shipped", value: liveProjects, suffix: "" },
+                { label: "Certifications", value: liveCertificates, suffix: "" },
                 { label: "ICPC Rank", value: "HM", isText: true },
               ].map(({ label, value, suffix, isText }) => (
                 <div key={label}>

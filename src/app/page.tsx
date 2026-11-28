@@ -47,7 +47,11 @@ export default async function HomePage() {
       {/* HERO SECTION */}
       {/* ══════════════════════════════════════════════════════════════ */}
       <EditableSection eventKey="hero" label="Hero Section">
-        <Hero personalInfo={personalInfo} />
+        <Hero
+          personalInfo={personalInfo}
+          projectCount={projects.length}
+          certificateCount={achievements.length}
+        />
       </EditableSection>
 
       {/* ══════════════════════════════════════════════════════════════ */}
@@ -88,8 +92,8 @@ export default async function HomePage() {
                 <ScrollReveal direction="up" delay={300}>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6">
                     {[
-                      { number: personalInfo?.stats?.projects || "14+", label: "Projects" },
-                      { number: personalInfo?.stats?.certificates || "4+", label: "Certificates" },
+                      { number: String(projects.length), label: "Projects" },
+                      { number: String(achievements.length), label: "Certificates" },
                       { number: personalInfo?.stats?.icpc_rank || "ICPC", label: "ICPC Ranked" },
                     ].map((stat) => {
                       const isLong = String(stat.number).length > 6;
