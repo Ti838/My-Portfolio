@@ -39,7 +39,7 @@ const staticPersonalInfo = {
   email: "timonbiswas33@gmail.com",
   phone: "+8801779976858",
   profileImage: "/profile.jpg",
-  logoImage: "/images/logo.svg",
+  logoImage: "/images/logo.png",
   university: "Shanto-Mariam University of Creative Technology",
   studentId: "241071015",
   batch: "34th",
